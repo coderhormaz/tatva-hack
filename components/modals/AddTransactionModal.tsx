@@ -109,36 +109,35 @@ export function AddTransactionModal({ isOpen, onClose, onSuccess }: AddTransacti
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
           >
-            <Card variant="glass" className="w-full max-w-md p-6 relative">
-              {/* Close button */}
-              <button
-                onClick={onClose}
-                className="absolute top-4 right-4 p-2 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-all"
-              >
-                <X className="w-5 h-5" />
-              </button>
+            <Card variant="glass" className="w-full max-w-md p-4 relative max-h-[90vh] overflow-y-auto my-4">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-bold text-white">Add Transaction</h2>
+                <button
+                  onClick={onClose}
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-all"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-              <h2 className="text-xl font-bold text-white mb-6">Add Transaction</h2>
-
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-3">
                 {error && (
-                  <div className="p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 text-sm">
+                  <div className="p-2 rounded-lg bg-red-500/20 border border-red-500/30 text-red-400 text-sm">
                     {error}
                   </div>
                 )}
 
                 {/* Type Toggle */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Transaction Type
-                  </label>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Type</label>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setFormData({ ...formData, type: 'expense', category_id: '' })}
-                      className={`flex-1 py-2.5 rounded-xl font-medium transition-all ${
+                      className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
                         formData.type === 'expense'
                           ? 'bg-red-500/30 text-red-400 border border-red-500/50'
                           : 'bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10'
@@ -149,7 +148,7 @@ export function AddTransactionModal({ isOpen, onClose, onSuccess }: AddTransacti
                     <button
                       type="button"
                       onClick={() => setFormData({ ...formData, type: 'income', category_id: '' })}
-                      className={`flex-1 py-2.5 rounded-xl font-medium transition-all ${
+                      className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
                         formData.type === 'income'
                           ? 'bg-emerald-500/30 text-emerald-400 border border-emerald-500/50'
                           : 'bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10'
@@ -160,102 +159,89 @@ export function AddTransactionModal({ isOpen, onClose, onSuccess }: AddTransacti
                   </div>
                 </div>
 
-                {/* Amount */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Amount *
-                  </label>
-                  <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      required
-                      value={formData.amount}
-                      onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      placeholder="0.00"
-                    />
+                {/* Amount & Date Row */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Amount *</label>
+                    <div className="relative">
+                      <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        required
+                        value={formData.amount}
+                        onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="0.00"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Date *</label>
+                    <div className="relative">
+                      <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <input
+                        type="date"
+                        required
+                        value={formData.transaction_date}
+                        onChange={(e) => setFormData({ ...formData, transaction_date: e.target.value })}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Category */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Category
-                  </label>
-                  <div className="relative">
-                    <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none z-10" />
-                    <select
-                      value={formData.category_id}
-                      onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
-                      className="w-full bg-gray-800 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
-                      style={{ colorScheme: 'dark' }}
-                    >
-                      <option value="" className="bg-gray-800 text-gray-400">Select category</option>
-                      {filteredCategories.map((cat) => (
-                        <option key={cat.id} value={cat.id} className="bg-gray-800 text-white">
-                          {cat.name}
-                        </option>
-                      ))}
-                    </select>
+                {/* Category & Merchant Row */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Category</label>
+                    <div className="relative">
+                      <Tag className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none z-10" />
+                      <select
+                        value={formData.category_id}
+                        onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
+                        className="w-full bg-gray-800 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                        style={{ colorScheme: 'dark' }}
+                      >
+                        <option value="" className="bg-gray-800 text-gray-400">Select</option>
+                        {filteredCategories.map((cat) => (
+                          <option key={cat.id} value={cat.id} className="bg-gray-800 text-white">
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
-                </div>
-
-                {/* Merchant */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Merchant / Source
-                  </label>
-                  <div className="relative">
-                    <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="text"
-                      value={formData.merchant}
-                      onChange={(e) => setFormData({ ...formData, merchant: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      placeholder="e.g., Amazon, Employer Inc."
-                    />
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Merchant</label>
+                    <div className="relative">
+                      <Store className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <input
+                        type="text"
+                        value={formData.merchant}
+                        onChange={(e) => setFormData({ ...formData, merchant: e.target.value })}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="e.g., Amazon"
+                      />
+                    </div>
                   </div>
                 </div>
 
                 {/* Description */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Description
-                  </label>
-                  <div className="relative">
-                    <FileText className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                    <textarea
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-                      rows={2}
-                      placeholder="Optional notes..."
-                    />
-                  </div>
-                </div>
-
-                {/* Date */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Date *
-                  </label>
-                  <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="date"
-                      required
-                      value={formData.transaction_date}
-                      onChange={(e) => setFormData({ ...formData, transaction_date: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Description</label>
+                  <input
+                    type="text"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Optional notes..."
+                  />
                 </div>
 
                 {/* Submit */}
-                <div className="flex gap-3 pt-2">
+                <div className="flex gap-3 pt-1">
                   <Button
                     type="button"
                     variant="secondary"

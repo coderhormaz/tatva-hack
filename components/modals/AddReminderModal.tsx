@@ -119,42 +119,40 @@ export function AddReminderModal({ isOpen, onClose, onSuccess, editReminder }: A
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
           >
-            <div className="w-full max-w-lg bg-gray-900 rounded-2xl border border-white/10 shadow-2xl overflow-hidden">
+            <div className="w-full max-w-md bg-gray-900 rounded-2xl border border-white/10 shadow-2xl max-h-[90vh] overflow-y-auto my-4">
               {/* Header */}
-              <div className="flex items-center justify-between p-6 border-b border-white/10">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-indigo-500/20">
-                    <Bell className="w-5 h-5 text-indigo-400" />
+              <div className="flex items-center justify-between p-4 border-b border-white/10 sticky top-0 bg-gray-900 z-10">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-indigo-500/20">
+                    <Bell className="w-4 h-4 text-indigo-400" />
                   </div>
-                  <h2 className="text-xl font-semibold text-white">
+                  <h2 className="text-lg font-semibold text-white">
                     {editReminder ? 'Edit Reminder' : 'Add Reminder'}
                   </h2>
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
                 >
                   <X className="w-5 h-5 text-gray-400" />
                 </button>
               </div>
 
               {/* Form */}
-              <form onSubmit={handleSubmit} className="p-6 space-y-5">
+              <form onSubmit={handleSubmit} className="p-4 space-y-3">
                 {/* Title */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Title *
-                  </label>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Title *</label>
                   <div className="relative">
-                    <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <FileText className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type="text"
                       required
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       placeholder="e.g., Rent Payment Due"
                     />
                   </div>
@@ -162,16 +160,14 @@ export function AddReminderModal({ isOpen, onClose, onSuccess, editReminder }: A
 
                 {/* Type */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Type *
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Type *</label>
+                  <div className="grid grid-cols-3 gap-1.5">
                     {reminderTypes.map((type) => (
                       <button
                         key={type.value}
                         type="button"
                         onClick={() => setFormData({ ...formData, type: type.value as Reminder['type'] })}
-                        className={`p-2 rounded-xl text-sm font-medium transition-all ${
+                        className={`py-1.5 rounded-lg text-xs font-medium transition-all ${
                           formData.type === type.value
                             ? 'bg-white/20 border-2'
                             : 'bg-white/5 border border-white/10 hover:bg-white/10'
@@ -189,17 +185,16 @@ export function AddReminderModal({ isOpen, onClose, onSuccess, editReminder }: A
 
                 {/* Frequency */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    <Repeat className="w-4 h-4 inline mr-1" />
-                    Frequency
+                  <label className="block text-xs font-medium text-gray-400 mb-1">
+                    <Repeat className="w-3 h-3 inline mr-1" />Frequency
                   </label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-4 gap-1.5">
                     {frequencies.map((freq) => (
                       <button
                         key={freq.value}
                         type="button"
                         onClick={() => setFormData({ ...formData, frequency: freq.value as Reminder['frequency'] })}
-                        className={`p-2 rounded-xl text-sm font-medium transition-all ${
+                        className={`py-1.5 rounded-lg text-xs font-medium transition-all ${
                           formData.frequency === freq.value
                             ? 'bg-indigo-500/20 border-indigo-500 text-indigo-400'
                             : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
@@ -211,73 +206,65 @@ export function AddReminderModal({ isOpen, onClose, onSuccess, editReminder }: A
                   </div>
                 </div>
 
-                {/* Amount (Optional) */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Amount (Optional)
-                  </label>
-                  <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={formData.amount}
-                      onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      placeholder="0.00"
-                    />
-                  </div>
-                </div>
-
-                {/* Due Date & Time */}
-                <div className="grid grid-cols-2 gap-4">
+                {/* Amount & Due Date Row */}
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">
-                      Due Date
-                    </label>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Amount</label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={formData.amount}
+                        onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="0.00"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Due Date</label>
+                    <div className="relative">
+                      <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <input
                         type="date"
                         value={formData.due_date}
                         onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">
-                      Time
-                    </label>
-                    <div className="relative">
-                      <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                      <input
-                        type="time"
-                        value={formData.time_of_day}
-                        onChange={(e) => setFormData({ ...formData, time_of_day: e.target.value })}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      />
-                    </div>
+                </div>
+
+                {/* Time */}
+                <div>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Time</label>
+                  <div className="relative">
+                    <Clock className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                      type="time"
+                      value={formData.time_of_day}
+                      onChange={(e) => setFormData({ ...formData, time_of_day: e.target.value })}
+                      className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
                   </div>
                 </div>
 
                 {/* Description */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Description (Optional)
-                  </label>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Description</label>
                   <textarea
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    rows={3}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                    rows={2}
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
                     placeholder="Add any additional notes..."
                   />
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-3 pt-2">
+                <div className="flex gap-3 pt-1">
                   <Button
                     type="button"
                     variant="secondary"

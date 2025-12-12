@@ -115,110 +115,101 @@ export function AddGoalModal({ isOpen, onClose, onSuccess }: AddGoalModalProps) 
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
           >
-            <Card variant="glass" className="w-full max-w-md p-6 relative my-8">
-              {/* Close button */}
-              <button
-                onClick={onClose}
-                className="absolute top-4 right-4 p-2 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-all"
-              >
-                <X className="w-5 h-5" />
-              </button>
+            <Card variant="glass" className="w-full max-w-md p-4 relative max-h-[90vh] overflow-y-auto my-4">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Target className="w-5 h-5 text-indigo-400" />
+                  Create New Goal
+                </h2>
+                <button
+                  onClick={onClose}
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-all"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-              <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                <Target className="w-6 h-6 text-indigo-400" />
-                Create New Goal
-              </h2>
-
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-3">
                 {error && (
-                  <div className="p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 text-sm">
+                  <div className="p-2 rounded-lg bg-red-500/20 border border-red-500/30 text-red-400 text-sm">
                     {error}
                   </div>
                 )}
 
                 {/* Goal Name */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Goal Name *
-                  </label>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Goal Name *</label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     placeholder="e.g., Emergency Fund, Vacation"
                   />
                 </div>
 
-                {/* Target Amount */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Target Amount *
-                  </label>
-                  <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="1"
-                      required
-                      value={formData.target_amount}
-                      onChange={(e) => setFormData({ ...formData, target_amount: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      placeholder="10000"
-                    />
+                {/* Target & Current Amount Row */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Target Amount *</label>
+                    <div className="relative">
+                      <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="1"
+                        required
+                        value={formData.target_amount}
+                        onChange={(e) => setFormData({ ...formData, target_amount: e.target.value })}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="10000"
+                      />
+                    </div>
                   </div>
-                </div>
-
-                {/* Current Amount */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Current Saved (Optional)
-                  </label>
-                  <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={formData.current_amount}
-                      onChange={(e) => setFormData({ ...formData, current_amount: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      placeholder="0"
-                    />
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Current Saved</label>
+                    <div className="relative">
+                      <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={formData.current_amount}
+                        onChange={(e) => setFormData({ ...formData, current_amount: e.target.value })}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        placeholder="0"
+                      />
+                    </div>
                   </div>
                 </div>
 
                 {/* Deadline */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Target Date (Optional)
-                  </label>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Target Date (Optional)</label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type="date"
                       value={formData.deadline}
                       onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
                       min={new Date().toISOString().split('T')[0]}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                 </div>
 
                 {/* Icon Selection */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Icon
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Icon</label>
+                  <div className="grid grid-cols-3 gap-1.5">
                     {iconOptions.map((option) => (
                       <button
                         key={option.value}
                         type="button"
                         onClick={() => setFormData({ ...formData, icon: option.value, color: option.color })}
-                        className={`p-3 rounded-xl text-sm font-medium transition-all ${
+                        className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all ${
                           formData.icon === option.value
                             ? 'bg-indigo-500/30 text-indigo-400 border border-indigo-500/50'
                             : 'bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10'
@@ -232,18 +223,16 @@ export function AddGoalModal({ isOpen, onClose, onSuccess }: AddGoalModalProps) 
 
                 {/* Color Selection */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Color
-                  </label>
-                  <div className="flex flex-wrap gap-2">
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Color</label>
+                  <div className="flex flex-wrap gap-1.5">
                     {colorOptions.map((color) => (
                       <button
                         key={color}
                         type="button"
                         onClick={() => setFormData({ ...formData, color })}
-                        className={`w-8 h-8 rounded-lg transition-all ${
+                        className={`w-6 h-6 rounded-md transition-all ${
                           formData.color === color
-                            ? 'ring-2 ring-white ring-offset-2 ring-offset-gray-900'
+                            ? 'ring-2 ring-white ring-offset-1 ring-offset-gray-900'
                             : ''
                         }`}
                         style={{ backgroundColor: color }}
@@ -253,7 +242,7 @@ export function AddGoalModal({ isOpen, onClose, onSuccess }: AddGoalModalProps) 
                 </div>
 
                 {/* Submit */}
-                <div className="flex gap-3 pt-2">
+                <div className="flex gap-3 pt-1">
                   <Button
                     type="button"
                     variant="secondary"
