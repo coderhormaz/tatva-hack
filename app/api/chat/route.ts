@@ -12,8 +12,8 @@ export async function POST(request: NextRequest) {
 
 ${financialContext ? `
 Current Financial Context:
-- Monthly Income: $${financialContext.monthlyIncome || 'Unknown'}
-- Monthly Expenses: $${financialContext.monthlyExpenses || 'Unknown'}
+- Monthly Income: ₹${financialContext.monthlyIncome || 'Unknown'}
+- Monthly Expenses: ₹${financialContext.monthlyExpenses || 'Unknown'}
 - Savings Rate: ${financialContext.savingsRate?.toFixed(1) || 'Unknown'}%
 - Financial Vulnerability Score: ${financialContext.vulnerabilityScore || 'Unknown'}/100 (lower is healthier)
 - Top Spending Categories: ${financialContext.topCategories?.join(', ') || 'Unknown'}

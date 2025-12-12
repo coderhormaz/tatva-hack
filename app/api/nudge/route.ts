@@ -10,8 +10,8 @@ export async function POST(request: NextRequest) {
     const prompt = `Based on the following financial data, generate ONE short, actionable daily nudge (1-2 sentences) to help improve financial health. Be specific and encouraging.
 
 Financial Data:
-- Monthly Income: $${financialData.monthlyIncome}
-- Monthly Expenses: $${financialData.monthlyExpenses}
+- Monthly Income: ₹${financialData.monthlyIncome}
+- Monthly Expenses: ₹${financialData.monthlyExpenses}
 - Savings Rate: ${financialData.savingsRate?.toFixed(1)}%
 - Vulnerability Score: ${financialData.vulnerabilityScore}/100
 - Top Spending Category: ${financialData.topCategory}

@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useFinancialStore } from '@/lib/store';
 import { useAuth } from '@/components/providers';
 import { Button, Card } from '@/components/ui';
-import { X, Target, DollarSign, Calendar, Palette } from 'lucide-react';
+import { X, Target, IndianRupee, Calendar, Palette } from 'lucide-react';
 
 interface AddGoalModalProps {
   isOpen: boolean;
@@ -157,7 +157,7 @@ export function AddGoalModal({ isOpen, onClose, onSuccess }: AddGoalModalProps) 
                     Target Amount *
                   </label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input
                       type="number"
                       step="0.01"
@@ -177,7 +177,7 @@ export function AddGoalModal({ isOpen, onClose, onSuccess }: AddGoalModalProps) 
                     Current Saved (Optional)
                   </label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     <input
                       type="number"
                       step="0.01"

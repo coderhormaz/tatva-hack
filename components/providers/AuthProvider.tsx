@@ -18,7 +18,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const publicPaths = ['/login', '/signup', '/forgot-password', '/home'];
+const publicPaths = ['/login', '/signup', '/forgot-password', '/home', '/'];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         if (event === 'SIGNED_OUT') {
-          router.push('/login');
+          router.push('/');
         }
       }
     );
@@ -74,15 +74,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.unsubscribe();
   }, [router, setStoreUser, setIsLoading, reset]);
 
-  // Redirect logic
+  // Redirect logic - only redirect from auth pages when logged in
   useEffect(() => {
     if (!loading) {
-      const isPublicPath = publicPaths.includes(pathname);
+      const isAuthPage = ['/login', '/signup', '/forgot-password'].includes(pathname);
       
-      if (!user && !isPublicPath) {
-        router.push('/login');
-      } else if (user && isPublicPath) {
-        router.push('/');
+      // If logged in and on auth page, go to dashboard
+      if (user && isAuthPage) {
+        router.push('/dashboard');
       }
     }
   }, [user, loading, pathname, router]);
@@ -94,7 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     
     if (!error) {
-      router.push('/');
+      router.push('/dashboard');
     }
     
     return { error };
@@ -126,7 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error('Failed to seed data:', e);
       }
       
-      router.push('/');
+      router.push('/dashboard');
     }
 
     return { error };
@@ -135,17 +134,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     await supabase.auth.signOut();
     reset();
-    router.push('/login');
+    router.push('/');
   };
 
   // Show loading screen
   if (loading) {
-    return <LoadingOverlay show={true} message="Loading your financial dashboard..." />;
+    return <LoadingOverlay show={true} message="Loading..." />;
   }
 
-  // Don't render protected content if not authenticated and not on public path
-  const isPublicPath = publicPaths.includes(pathname);
-  if (!user && !isPublicPath) {
+  // Protected routes - require auth
+  const protectedPaths = ['/dashboard', '/transactions', '/goals', '/insights', '/reminders', '/settings'];
+  const isProtectedPath = protectedPaths.some(p => pathname.startsWith(p));
+  
+  if (!user && isProtectedPath) {
+    router.push('/login');
     return <LoadingOverlay show={true} message="Redirecting to login..." />;
   }
 

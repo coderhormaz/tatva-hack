@@ -55,7 +55,7 @@ export function SpendingTrendChart({ data }: SpendingChartProps) {
               fontSize={12}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value) => `$${value}`}
+              tickFormatter={(value) => `₹${value}`}
             />
             <Tooltip
               contentStyle={{
@@ -187,7 +187,7 @@ export function WeeklySpendingChart({ data }: WeeklyChartProps) {
               fontSize={12}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value) => `$${value}`}
+              tickFormatter={(value) => `₹${value}`}
             />
             <Tooltip
               contentStyle={{

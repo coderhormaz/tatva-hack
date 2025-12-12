@@ -59,7 +59,7 @@ const features = [
 
 const testimonials = [
   {
-    quote: "FinanceAI helped me save $3,000 in just 3 months by identifying spending patterns I never noticed.",
+    quote: "FinanceAI helped me save ₹2,50,000 in just 3 months by identifying spending patterns I never noticed.",
     author: "Sarah M.",
     role: "Marketing Manager",
   },
@@ -160,7 +160,7 @@ export default function LandingPage() {
                 <div className="text-sm text-gray-500">Active Users</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-emerald-400">$2.5M</div>
+                <div className="text-3xl font-bold text-emerald-400">₹20Cr+</div>
                 <div className="text-sm text-gray-500">Saved by Users</div>
               </div>
               <div>

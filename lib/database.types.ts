@@ -216,6 +216,90 @@ export interface Database {
         }
         Relationships: []
       }
+      reminders: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          description: string | null
+          type: 'bill_due' | 'budget_alert' | 'savings_goal' | 'daily_nudge' | 'custom'
+          frequency: 'once' | 'daily' | 'weekly' | 'monthly'
+          amount: number | null
+          due_date: string | null
+          time_of_day: string
+          is_enabled: boolean
+          last_triggered_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title: string
+          description?: string | null
+          type: 'bill_due' | 'budget_alert' | 'savings_goal' | 'daily_nudge' | 'custom'
+          frequency?: 'once' | 'daily' | 'weekly' | 'monthly'
+          amount?: number | null
+          due_date?: string | null
+          time_of_day?: string
+          is_enabled?: boolean
+          last_triggered_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          title?: string
+          description?: string | null
+          type?: 'bill_due' | 'budget_alert' | 'savings_goal' | 'daily_nudge' | 'custom'
+          frequency?: 'once' | 'daily' | 'weekly' | 'monthly'
+          amount?: number | null
+          due_date?: string | null
+          time_of_day?: string
+          is_enabled?: boolean
+          last_triggered_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notification_history: {
+        Row: {
+          id: string
+          user_id: string
+          reminder_id: string | null
+          title: string
+          message: string
+          type: 'bill_due' | 'budget_alert' | 'savings_goal' | 'daily_nudge' | 'custom' | 'system'
+          status: 'pending' | 'sent' | 'read' | 'dismissed'
+          created_at: string
+          read_at: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          reminder_id?: string | null
+          title: string
+          message: string
+          type: 'bill_due' | 'budget_alert' | 'savings_goal' | 'daily_nudge' | 'custom' | 'system'
+          status?: 'pending' | 'sent' | 'read' | 'dismissed'
+          created_at?: string
+          read_at?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          reminder_id?: string | null
+          title?: string
+          message?: string
+          type?: 'bill_due' | 'budget_alert' | 'savings_goal' | 'daily_nudge' | 'custom' | 'system'
+          status?: 'pending' | 'sent' | 'read' | 'dismissed'
+          created_at?: string
+          read_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -235,3 +319,5 @@ export type Transaction = Database['public']['Tables']['transactions']['Row']
 export type Goal = Database['public']['Tables']['goals']['Row']
 export type VulnerabilityScore = Database['public']['Tables']['vulnerability_scores']['Row']
 export type Nudge = Database['public']['Tables']['nudges']['Row']
+export type Reminder = Database['public']['Tables']['reminders']['Row']
+export type NotificationHistory = Database['public']['Tables']['notification_history']['Row']

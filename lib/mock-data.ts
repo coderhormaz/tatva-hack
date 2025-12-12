@@ -282,7 +282,7 @@ export interface MockNudge {
 export function generateMockNudges(): MockNudge[] {
   return [
     {
-      message: "You've spent 15% more on dining out this week compared to last week. Try cooking at home twice this week to save around $40.",
+      message: "You've spent 15% more on dining out this week compared to last week. Try cooking at home twice this week to save around ₹3,000.",
       type: 'tip',
       category: 'Dining',
     },
@@ -292,17 +292,17 @@ export function generateMockNudges(): MockNudge[] {
       category: 'Savings',
     },
     {
-      message: "Your subscription costs increased by $25 this month. Review your subscriptions to identify any you're not using.",
+      message: "Your subscription costs increased by ₹2,000 this month. Review your subscriptions to identify any you're not using.",
       type: 'warning',
       category: 'Subscriptions',
     },
     {
-      message: "Consider the 24-hour rule: Wait 24 hours before making non-essential purchases over $50 to avoid impulse buying.",
+      message: "Consider the 24-hour rule: Wait 24 hours before making non-essential purchases over ₹4,000 to avoid impulse buying.",
       type: 'tip',
       category: null,
     },
     {
-      message: "Your utility bills are $30 higher than average. Small changes like turning off lights can save up to $100/year.",
+      message: "Your utility bills are ₹2,500 higher than average. Small changes like turning off lights can save up to ₹8,000/year.",
       type: 'tip',
       category: 'Utilities',
     },

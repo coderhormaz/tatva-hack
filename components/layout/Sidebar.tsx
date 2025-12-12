@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 const navigation = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
+  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Transactions', href: '/transactions', icon: Receipt },
   { name: 'Goals', href: '/goals', icon: Target },
   { name: 'AI Insights', href: '/insights', icon: MessageSquare },
@@ -98,11 +98,6 @@ export function Sidebar() {
               >
                 <item.icon size={20} />
                 <span className="font-medium">{item.name}</span>
-                {item.name === 'Reminders' && (
-                  <span className="ml-auto text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">
-                    Soon
-                  </span>
-                )}
               </Link>
             );
           })}

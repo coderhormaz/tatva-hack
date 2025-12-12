@@ -1,94 +1,186 @@
 'use client';
 
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/lib/supabase';
 import { useFinancialStore } from '@/lib/store';
+import { useAuth } from '@/components/providers';
 import { Sidebar, Header } from '@/components/layout';
 import { Card, CardHeader, CardTitle, Button, Badge } from '@/components/ui';
+import { AddReminderModal } from '@/components/modals';
+import { formatCurrency } from '@/lib/financial-analysis';
+import { formatDate } from '@/lib/utils';
 import {
   Bell,
   BellOff,
   Clock,
   Calendar,
-  DollarSign,
+  IndianRupee,
   TrendingUp,
   AlertTriangle,
-  Settings,
-  Smartphone,
-  Mail,
-  MessageSquare,
-  Construction,
+  Plus,
+  Trash2,
+  Edit2,
+  CheckCircle2,
+  History,
+  ToggleLeft,
+  ToggleRight,
+  Repeat,
+  Sparkles,
 } from 'lucide-react';
+import type { Reminder, NotificationHistory } from '@/lib/database.types';
+import type { LucideIcon } from 'lucide-react';
 
-const reminderTypes = [
-  {
-    id: 'bill_due',
-    title: 'Bill Due Reminders',
-    description: 'Get notified before bills are due',
-    icon: Calendar,
-    color: '#ef4444',
-    enabled: false,
-  },
-  {
-    id: 'budget_alert',
-    title: 'Budget Alerts',
-    description: 'Alert when spending exceeds category limits',
-    icon: AlertTriangle,
-    color: '#f59e0b',
-    enabled: false,
-  },
-  {
-    id: 'savings_goal',
-    title: 'Savings Goal Updates',
-    description: 'Weekly progress updates on your goals',
-    icon: TrendingUp,
-    color: '#10b981',
-    enabled: false,
-  },
-  {
-    id: 'daily_nudge',
-    title: 'Daily Financial Nudge',
-    description: 'Daily tips to improve your financial health',
-    icon: DollarSign,
-    color: '#6366f1',
-    enabled: false,
-  },
-  {
-    id: 'unusual_spending',
-    title: 'Unusual Spending Detection',
-    description: 'Alert for transactions outside your normal patterns',
-    icon: Bell,
-    color: '#8b5cf6',
-    enabled: false,
-  },
-];
+const reminderTypeConfig: Record<string, { icon: LucideIcon; color: string; label: string }> = {
+  bill_due: { icon: Calendar, color: '#ef4444', label: 'Bill Due' },
+  budget_alert: { icon: AlertTriangle, color: '#f59e0b', label: 'Budget Alert' },
+  savings_goal: { icon: TrendingUp, color: '#10b981', label: 'Savings Goal' },
+  daily_nudge: { icon: Sparkles, color: '#6366f1', label: 'Daily Nudge' },
+  custom: { icon: Bell, color: '#8b5cf6', label: 'Custom' },
+  system: { icon: Bell, color: '#6b7280', label: 'System' },
+};
 
-const deliveryChannels = [
-  {
-    id: 'push',
-    title: 'Push Notifications',
-    description: 'Receive alerts on your device',
-    icon: Smartphone,
-    enabled: false,
-  },
-  {
-    id: 'email',
-    title: 'Email Notifications',
-    description: 'Get summaries in your inbox',
-    icon: Mail,
-    enabled: false,
-  },
-  {
-    id: 'sms',
-    title: 'SMS Alerts',
-    description: 'Critical alerts via text message',
-    icon: MessageSquare,
-    enabled: false,
-  },
-];
+const frequencyLabels: Record<string, string> = {
+  once: 'One Time',
+  daily: 'Daily',
+  weekly: 'Weekly',
+  monthly: 'Monthly',
+};
 
 export default function RemindersPage() {
+  const { user } = useAuth();
   const { sidebarOpen } = useFinancialStore();
+  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [notifications, setNotifications] = useState<NotificationHistory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [editingReminder, setEditingReminder] = useState<Reminder | null>(null);
+  const [activeTab, setActiveTab] = useState<'reminders' | 'history'>('reminders');
+
+  const fetchData = async () => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      // Fetch reminders
+      const { data: remindersData } = await supabase
+        .from('reminders')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+      if (remindersData) setReminders(remindersData);
+
+      // Fetch notification history
+      const { data: historyData } = await supabase
+        .from('notification_history')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (historyData) setNotifications(historyData);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [user]);
+
+  const handleToggleReminder = async (reminder: Reminder) => {
+    try {
+      const { error } = await supabase
+        .from('reminders')
+        .update({ is_enabled: !reminder.is_enabled })
+        .eq('id', reminder.id);
+
+      if (error) throw error;
+
+      // Log to history
+      await supabase.from('notification_history').insert({
+        user_id: user!.id,
+        reminder_id: reminder.id,
+        title: reminder.is_enabled ? 'Reminder Disabled' : 'Reminder Enabled',
+        message: `${reminder.title} has been ${reminder.is_enabled ? 'disabled' : 'enabled'}`,
+        type: 'system',
+        status: 'read',
+      });
+
+      fetchData();
+    } catch (error) {
+      console.error('Error toggling reminder:', error);
+    }
+  };
+
+  const handleDeleteReminder = async (reminder: Reminder) => {
+    if (!confirm('Are you sure you want to delete this reminder?')) return;
+
+    try {
+      const { error } = await supabase
+        .from('reminders')
+        .delete()
+        .eq('id', reminder.id);
+
+      if (error) throw error;
+
+      // Log to history
+      await supabase.from('notification_history').insert({
+        user_id: user!.id,
+        title: 'Reminder Deleted',
+        message: `${reminder.title} has been deleted`,
+        type: 'system',
+        status: 'read',
+      });
+
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting reminder:', error);
+    }
+  };
+
+  const handleMarkAsRead = async (notification: NotificationHistory) => {
+    try {
+      await supabase
+        .from('notification_history')
+        .update({ status: 'read', read_at: new Date().toISOString() })
+        .eq('id', notification.id);
+      fetchData();
+    } catch (error) {
+      console.error('Error marking as read:', error);
+    }
+  };
+
+  const handleDismissNotification = async (notification: NotificationHistory) => {
+    try {
+      await supabase
+        .from('notification_history')
+        .update({ status: 'dismissed' })
+        .eq('id', notification.id);
+      fetchData();
+    } catch (error) {
+      console.error('Error dismissing notification:', error);
+    }
+  };
+
+  const handleClearHistory = async () => {
+    if (!confirm('Are you sure you want to clear all notification history?')) return;
+    try {
+      await supabase
+        .from('notification_history')
+        .delete()
+        .eq('user_id', user!.id);
+      fetchData();
+    } catch (error) {
+      console.error('Error clearing history:', error);
+    }
+  };
+
+  const stats = {
+    total: reminders.length,
+    active: reminders.filter((r) => r.is_enabled).length,
+    unread: notifications.filter((n) => n.status === 'pending' || n.status === 'sent').length,
+  };
 
   return (
     <div className="min-h-screen bg-gray-950">
@@ -101,170 +193,349 @@ export default function RemindersPage() {
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
+            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
           >
-            <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Bell className="w-6 h-6 text-indigo-400" />
-              Reminders & Notifications
-            </h1>
-            <p className="text-gray-400">Manage your financial alerts and reminders</p>
+            <div>
+              <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+                <Bell className="w-6 h-6 text-indigo-400" />
+                Reminders & Notifications
+              </h1>
+              <p className="text-gray-400">Manage your financial alerts and reminders</p>
+            </div>
+            <Button
+              variant="gradient"
+              onClick={() => {
+                setEditingReminder(null);
+                setShowModal(true);
+              }}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Reminder
+            </Button>
           </motion.div>
 
-          {/* Coming Soon Banner */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1 }}
-          >
-            <Card
-              variant="gradient"
-              className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 border-amber-500/30"
+          {/* Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
             >
-              <div className="flex flex-col md:flex-row items-center gap-6">
-                <div className="p-4 rounded-2xl bg-amber-500/20">
-                  <Construction className="w-12 h-12 text-amber-400" />
-                </div>
-                <div className="flex-1 text-center md:text-left">
-                  <h2 className="text-xl font-bold text-white mb-2">
-                    🚧 Notifications Coming Soon!
-                  </h2>
-                  <p className="text-gray-300 mb-4">
-                    We&apos;re working hard to bring you smart financial notifications. 
-                    Soon you&apos;ll be able to receive timely alerts about bills, budgets, 
-                    and personalized financial nudges to keep you on track.
-                  </p>
-                  <div className="flex flex-wrap justify-center md:justify-start gap-2">
-                    <Badge variant="warning" size="md">In Development</Badge>
-                    <Badge variant="info" size="md">Q1 2025</Badge>
+              <Card variant="glass" className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-xl bg-indigo-500/20">
+                    <Bell className="w-5 h-5 text-indigo-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-400">Total Reminders</p>
+                    <p className="text-2xl font-bold text-white">{stats.total}</p>
                   </div>
                 </div>
-              </div>
-            </Card>
-          </motion.div>
+              </Card>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+            >
+              <Card variant="glass" className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-xl bg-emerald-500/20">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-400">Active</p>
+                    <p className="text-2xl font-bold text-white">{stats.active}</p>
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card variant="glass" className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-xl bg-amber-500/20">
+                    <History className="w-5 h-5 text-amber-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-400">History Entries</p>
+                    <p className="text-2xl font-bold text-white">{notifications.length}</p>
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+          </div>
 
-          {/* Reminder Types Preview */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <Card variant="glass">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-gray-400" />
-                  Reminder Types (Preview)
-                </CardTitle>
-              </CardHeader>
+          {/* Tabs */}
+          <div className="flex gap-2 border-b border-white/10 pb-2">
+            <button
+              onClick={() => setActiveTab('reminders')}
+              className={`px-4 py-2 rounded-t-lg font-medium transition-all ${
+                activeTab === 'reminders'
+                  ? 'bg-white/10 text-white border-b-2 border-indigo-500'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              <Bell className="w-4 h-4 inline mr-2" />
+              My Reminders ({reminders.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('history')}
+              className={`px-4 py-2 rounded-t-lg font-medium transition-all ${
+                activeTab === 'history'
+                  ? 'bg-white/10 text-white border-b-2 border-indigo-500'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              <History className="w-4 h-4 inline mr-2" />
+              Notification History ({notifications.length})
+            </button>
+          </div>
 
-              <div className="space-y-3">
-                {reminderTypes.map((reminder, index) => {
-                  const Icon = reminder.icon;
-                  return (
-                    <motion.div
-                      key={reminder.id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3 + index * 0.05 }}
-                      className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10 opacity-60"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center"
-                          style={{ backgroundColor: `${reminder.color}20` }}
-                        >
-                          <Icon className="w-5 h-5" style={{ color: reminder.color }} />
-                        </div>
-                        <div>
-                          <p className="text-white font-medium">{reminder.title}</p>
-                          <p className="text-gray-500 text-sm">{reminder.description}</p>
-                        </div>
+          {/* Content */}
+          <AnimatePresence mode="wait">
+            {activeTab === 'reminders' ? (
+              <motion.div
+                key="reminders"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+              >
+                <Card variant="glass">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Clock className="w-5 h-5 text-gray-400" />
+                      Your Reminders
+                    </CardTitle>
+                  </CardHeader>
+
+                  {loading ? (
+                    <div className="p-8 text-center text-gray-400">Loading...</div>
+                  ) : reminders.length === 0 ? (
+                    <div className="p-8 text-center">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white/5 flex items-center justify-center">
+                        <Bell className="w-8 h-8 text-gray-600" />
                       </div>
-
-                      {/* Disabled Toggle */}
-                      <div className="flex items-center gap-3">
-                        <Badge variant="default" size="sm">Coming Soon</Badge>
-                        <button
-                          disabled
-                          className="relative w-12 h-6 rounded-full bg-white/10 cursor-not-allowed"
-                        >
-                          <div className="absolute left-1 top-1 w-4 h-4 rounded-full bg-gray-500 transition-transform" />
-                        </button>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </Card>
-          </motion.div>
-
-          {/* Delivery Channels Preview */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-          >
-            <Card variant="glass">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-gray-400" />
-                  Delivery Channels (Preview)
-                </CardTitle>
-              </CardHeader>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {deliveryChannels.map((channel, index) => {
-                  const Icon = channel.icon;
-                  return (
-                    <motion.div
-                      key={channel.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.5 + index * 0.1 }}
-                      className="p-4 rounded-xl bg-white/5 border border-white/10 opacity-60"
-                    >
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="p-2 rounded-lg bg-white/10">
-                          <Icon className="w-5 h-5 text-gray-400" />
-                        </div>
-                        <div>
-                          <p className="text-white font-medium">{channel.title}</p>
-                        </div>
-                      </div>
-                      <p className="text-gray-500 text-sm mb-4">{channel.description}</p>
-                      <Button variant="secondary" size="sm" disabled className="w-full">
-                        <BellOff className="w-4 h-4 mr-2" />
-                        Not Available
+                      <p className="text-gray-400 mb-4">No reminders yet</p>
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setEditingReminder(null);
+                          setShowModal(true);
+                        }}
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Create Your First Reminder
                       </Button>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </Card>
-          </motion.div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {reminders.map((reminder, index) => {
+                        const config = reminderTypeConfig[reminder.type];
+                        const Icon = config.icon;
+                        return (
+                          <motion.div
+                            key={reminder.id}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.05 }}
+                            className={`flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10 ${
+                              !reminder.is_enabled ? 'opacity-50' : ''
+                            }`}
+                          >
+                            <div className="flex items-center gap-4">
+                              <div
+                                className="w-10 h-10 rounded-xl flex items-center justify-center"
+                                style={{ backgroundColor: `${config.color}20` }}
+                              >
+                                <Icon className="w-5 h-5" style={{ color: config.color }} />
+                              </div>
+                              <div>
+                                <p className="text-white font-medium">{reminder.title}</p>
+                                <div className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
+                                  <Badge
+                                    variant={reminder.is_enabled ? 'success' : 'default'}
+                                    size="sm"
+                                  >
+                                    {config.label}
+                                  </Badge>
+                                  <span className="flex items-center gap-1">
+                                    <Repeat className="w-3 h-3" />
+                                    {frequencyLabels[reminder.frequency]}
+                                  </span>
+                                  {reminder.due_date && (
+                                    <span className="flex items-center gap-1">
+                                      <Calendar className="w-3 h-3" />
+                                      {formatDate(new Date(reminder.due_date))}
+                                    </span>
+                                  )}
+                                  {reminder.amount && (
+                                    <span className="flex items-center gap-1">
+                                      <IndianRupee className="w-3 h-3" />
+                                      {formatCurrency(reminder.amount)}
+                                    </span>
+                                  )}
+                                </div>
+                                {reminder.description && (
+                                  <p className="text-gray-500 text-sm mt-1">{reminder.description}</p>
+                                )}
+                              </div>
+                            </div>
 
-          {/* Request Feature */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-          >
-            <Card variant="glass" className="text-center py-8">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-500/20 flex items-center justify-center">
-                <Bell className="w-8 h-8 text-indigo-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-white mb-2">
-                Want notifications sooner?
-              </h3>
-              <p className="text-gray-400 max-w-md mx-auto mb-4">
-                Let us know which notification features are most important to you, 
-                and we&apos;ll prioritize them in our development roadmap.
-              </p>
-              <Button variant="gradient" disabled>
-                Request Feature (Coming Soon)
-              </Button>
-            </Card>
-          </motion.div>
+                            <div className="flex items-center gap-2">
+                              {/* Toggle */}
+                              <button
+                                onClick={() => handleToggleReminder(reminder)}
+                                className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                                title={reminder.is_enabled ? 'Disable' : 'Enable'}
+                              >
+                                {reminder.is_enabled ? (
+                                  <ToggleRight className="w-6 h-6 text-emerald-400" />
+                                ) : (
+                                  <ToggleLeft className="w-6 h-6 text-gray-500" />
+                                )}
+                              </button>
+                              {/* Edit */}
+                              <button
+                                onClick={() => {
+                                  setEditingReminder(reminder);
+                                  setShowModal(true);
+                                }}
+                                className="p-2 rounded-lg hover:bg-white/10 transition-colors text-gray-400 hover:text-white"
+                                title="Edit"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </button>
+                              {/* Delete */}
+                              <button
+                                onClick={() => handleDeleteReminder(reminder)}
+                                className="p-2 rounded-lg hover:bg-red-500/20 transition-colors text-gray-400 hover:text-red-400"
+                                title="Delete"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </Card>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="history"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+              >
+                <Card variant="glass">
+                  <CardHeader className="flex flex-row items-center justify-between">
+                    <CardTitle className="flex items-center gap-2">
+                      <History className="w-5 h-5 text-gray-400" />
+                      Notification History
+                    </CardTitle>
+                    {notifications.length > 0 && (
+                      <Button variant="ghost" size="sm" onClick={handleClearHistory}>
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Clear All
+                      </Button>
+                    )}
+                  </CardHeader>
+
+                  {loading ? (
+                    <div className="p-8 text-center text-gray-400">Loading...</div>
+                  ) : notifications.length === 0 ? (
+                    <div className="p-8 text-center">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white/5 flex items-center justify-center">
+                        <History className="w-8 h-8 text-gray-600" />
+                      </div>
+                      <p className="text-gray-400">No notification history yet</p>
+                      <p className="text-gray-500 text-sm mt-2">
+                        History will appear as you create and manage reminders
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-[500px] overflow-y-auto">
+                      {notifications.map((notification, index) => {
+                        const config = reminderTypeConfig[notification.type] || reminderTypeConfig.system;
+                        const Icon = config.icon;
+                        const isUnread = notification.status === 'pending' || notification.status === 'sent';
+                        return (
+                          <motion.div
+                            key={notification.id}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.03 }}
+                            className={`flex items-start gap-3 p-3 rounded-xl transition-colors ${
+                              isUnread ? 'bg-indigo-500/10 border border-indigo-500/30' : 'bg-white/5 border border-white/5'
+                            } ${notification.status === 'dismissed' ? 'opacity-50' : ''}`}
+                          >
+                            <div
+                              className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-1"
+                              style={{ backgroundColor: `${config.color}20` }}
+                            >
+                              <Icon className="w-4 h-4" style={{ color: config.color }} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <p className={`font-medium ${isUnread ? 'text-white' : 'text-gray-300'}`}>
+                                  {notification.title}
+                                </p>
+                                {isUnread && (
+                                  <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                                )}
+                              </div>
+                              <p className="text-gray-500 text-sm truncate">{notification.message}</p>
+                              <p className="text-gray-600 text-xs mt-1">
+                                {formatDate(new Date(notification.created_at))}
+                              </p>
+                            </div>
+                            <div className="flex gap-1">
+                              {isUnread && (
+                                <button
+                                  onClick={() => handleMarkAsRead(notification)}
+                                  className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-gray-400 hover:text-emerald-400"
+                                  title="Mark as read"
+                                >
+                                  <CheckCircle2 className="w-4 h-4" />
+                                </button>
+                              )}
+                              {notification.status !== 'dismissed' && (
+                                <button
+                                  onClick={() => handleDismissNotification(notification)}
+                                  className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-gray-400 hover:text-gray-300"
+                                  title="Dismiss"
+                                >
+                                  <BellOff className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </Card>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </main>
+
+      {/* Add/Edit Reminder Modal */}
+      <AddReminderModal
+        isOpen={showModal}
+        onClose={() => {
+          setShowModal(false);
+          setEditingReminder(null);
+        }}
+        onSuccess={fetchData}
+        editReminder={editingReminder}
+      />
     </div>
   );
 }

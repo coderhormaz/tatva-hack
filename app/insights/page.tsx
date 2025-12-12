@@ -22,7 +22,7 @@ const suggestedQuestions = [
   "What's the best way to build an emergency fund?",
   "Am I spending too much on subscriptions?",
   "How can I improve my financial health score?",
-  "Give me tips to save $500 this month",
+  "Give me tips to save ₹40,000 this month",
 ];
 
 export default function InsightsPage() {
