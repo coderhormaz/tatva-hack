@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FinanceAI — Smart Money Coach
+
+A personal finance tracker built for the Tatva hackathon. It brings transactions, savings goals, reminders and spending insights together in one dashboard so you can see where your money is going and stay on track.
+
+## Live Demo
+
+https://tatva-hack.vercel.app/
+
+## Features
+
+- Login and signup
+- Dashboard for transactions, goals, reminders and insights
+- Track income and expenses as transactions
+- Set and follow savings goals
+- Reminders for upcoming payments and tasks
+- Insights view to review your spending patterns
+
+## Tech Stack
+
+- Next.js 16 / React 19
+- Supabase (database and auth)
+- Recharts for charts
+- Zustand for state management
+- React Hook Form + Zod for forms and validation
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Supabase environment variables are required for the app to connect to the backend. Create a `.env.local` file with your own Supabase project URL and anon key — see your Supabase project settings for the values.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built as a hackathon project for Tatva. It needs a configured Supabase project to run fully — without the environment variables, login and data features won't work.
